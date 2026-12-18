@@ -78,10 +78,11 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          # 小哲：fork 上没有签名密钥时跳过，由 build.gradle 退回调试密钥签名
           for var in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
             if [ -z "${!var}" ]; then
-              echo "::error::Missing required secret ${var} in environment 'android-release'."
-              exit 1
+              echo "::warning::Missing secret ${var}; signing with the debug keystore instead."
+              exit 0
             fi
           done
 
